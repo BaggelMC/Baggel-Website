@@ -1,17 +1,20 @@
-// Hand-written replacement for the loader half of the generated
-// /tools/minimessage/translation/index.mjs. The generated per-locale JSON
-// files stay exactly where they are in /public — this just fetches them
-// over HTTP instead of using ES module import(), since Vite refuses to
-// treat anything under /public as an importable module (including the
-// index.mjs -> ./data/<locale>.json dynamic imports it does internally).
-const DATA_BASE_URL = "/tools/minimessage/translation/data";
+// Minecraft client translations are fetched from Mojang at runtime instead of
+// being shipped with the site, since we may not redistribute them.
+//
+// Only en_us can be fetched from a browser: it lives in the client JAR on
+// piston-data.mojang.com, which allows CORS. Every other locale is a launcher
+// asset on resources.download.minecraft.net, which sends no CORS headers.
+import { englishTranslations } from "@scripts/minimessage/mojang";
+
+export const SUPPORTED_LOCALES: readonly string[] = ["en_us"];
 
 class MinecraftTranslationsImpl {
   async get(locale: string): Promise<Record<string, string> | null> {
     try {
-      const res = await fetch(`${DATA_BASE_URL}/${locale}.json`);
-      if (!res.ok) return null;
-      return await res.json();
+      if (locale !== "en_us") {
+        throw new Error("only en_us can be fetched in the browser");
+      }
+      return await englishTranslations();
     } catch (err) {
       console.warn(`Could not load translations for "${locale}":`, err);
       return null;

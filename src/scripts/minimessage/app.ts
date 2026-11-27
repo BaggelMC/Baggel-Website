@@ -2,6 +2,11 @@ import MinecraftTranslations from "@scripts/minimessage/translations";
 import { renderHighlight } from "@scripts/minimessage/highlight";
 import { initPlainTextContentEditable, applyHighlights, getPlainText } from "@scripts/minimessage/editable-highlight";
 import { buildPairHueMap, getSpanColor } from "@scripts/minimessage/highlight";
+import {
+  clientJar,
+  latestRelease,
+  type Release,
+} from "@scripts/minimessage/mojang";
 
 // Files never leave the device; persisting them to IndexedDB just avoids
 // re-uploading them every refresh. localStorage can't hold binary Blob/File
@@ -58,12 +63,27 @@ async function persistPackFiles(files: File[]): Promise<void> {
   }
 }
 
+const VANILLA_PREF_KEY = "minimessage-tool:vanilla-pack";
+
+function getVanillaPreference(): boolean {
+  try {
+    return localStorage.getItem(VANILLA_PREF_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+function setVanillaPreference(enabled: boolean): void {
+  try {
+    if (enabled) localStorage.setItem(VANILLA_PREF_KEY, "1");
+    else localStorage.removeItem(VANILLA_PREF_KEY);
+  } catch {
+    // storage unavailable; the choice just won't be remembered
+  }
+}
+
 export function initApp(): void {
   window.addEventListener("DOMContentLoaded", async () => {
-    const { MiniMessage, JsonComponentSerializer, ResourcePacks } = (
-      window as any
-    ).adventure;
-
     const input = document.querySelector(
       "#input",
     ) as HTMLTextAreaElement | null;
@@ -91,9 +111,16 @@ export function initApp(): void {
     const packListEl = document.querySelector(
       "#resourcepack-list",
     ) as HTMLElement | null;
-    const highlightContent = document.querySelector(
-      "#input-highlight-content",
-    ) as HTMLElement | null;
+    // From /tools/minimessage/minimessage.umd.js and pack-loader.umd.js
+    // (built from our minimessage-js fork).
+    const { MiniMessage, JsonComponentSerializer, ResourcePacks } = (
+      window as any
+    ).adventure;
+    const { loadResourcePacks } = (window as any).adventurePackLoader;
+
+    const vanillaBtn = document.querySelector(
+      "#vanilla-pack-btn",
+    ) as HTMLButtonElement | null;
 
     if (!input || !domOutput || !copyBtn) return;
 
@@ -104,34 +131,60 @@ export function initApp(): void {
 
     // Ordered list of File objects — array order == pack priority (later wins)
     let packFiles: File[] = [];
+    // The vanilla client JAR is downloaded from Mojang (and cached by the
+    // browser), never from us. It always sits below the user's own packs.
+    let vanilla: { release: Release; jar: Blob } | null = null;
+    let vanillaLoading = false;
     let resourcePacks = ResourcePacks.empty();
     // Bridge to definitions/sprite.ts, which runs in a separate module and
     // needs the *current* ResourcePacks instance at the moment its modal is
     // opened. Mirrors the __mcTranslations bridge above.
     (window as any).__resourcePacks = resourcePacks;
 
+    let rebuildSeq = 0;
     async function rebuildResourcePacks() {
-      const old = resourcePacks;
-      resourcePacks =
-        packFiles.length > 0
-          ? await ResourcePacks.fromZips([...packFiles].reverse())
-          : ResourcePacks.empty();
+      const seq = ++rebuildSeq;
+      // Later sources win, so lowest priority first: vanilla, then the
+      // list from bottom to top.
+      const sources: (Blob | File)[] = [...packFiles].reverse();
+      if (vanilla) sources.unshift(vanilla.jar);
+      let next;
+      try {
+        next = await loadResourcePacks(...sources);
+      } catch (err) {
+        console.error("Could not load resource packs:", err);
+        next = ResourcePacks.empty();
+      }
+      if (seq !== rebuildSeq) return; // a newer rebuild superseded this one
+      resourcePacks = next;
       (window as any).__resourcePacks = resourcePacks;
-      old.dispose(); // free old blob URLs only once the new set is ready
+    }
+
+    function updateVanillaBtn(progress?: string) {
+      if (!vanillaBtn) return;
+      vanillaBtn.disabled = vanillaLoading;
+      vanillaBtn.classList.toggle("hidden", vanilla !== null && !vanillaLoading);
+      vanillaBtn.textContent = vanillaLoading
+        ? `Loading vanilla textures…${progress ? ` ${progress}` : ""}`
+        : "Use Vanilla Textures";
     }
 
     function renderPackList() {
+      updateVanillaBtn();
       if (!packListEl) return;
       packListEl.innerHTML = "";
-      packListEl.classList.toggle("hidden", packFiles.length === 0);
+      packListEl.classList.toggle(
+        "hidden",
+        packFiles.length === 0 && vanilla === null,
+      );
 
       packFiles.forEach((file, i) => {
         const row = document.createElement("div");
         row.className =
-          "flex items-center gap-2 bg-background-50 rounded-lg px-3 py-1.5";
+          "flex items-center gap-2 min-w-0 bg-background-50 rounded-lg px-3 py-1.5";
 
         const name = document.createElement("span");
-        name.className = "text-sm text-text-80 flex-1 truncate";
+        name.className = "text-sm text-text-80 flex-1 min-w-0 truncate";
         name.textContent = file.name;
         row.appendChild(name);
 
@@ -185,19 +238,72 @@ export function initApp(): void {
 
         packListEl.appendChild(row);
       });
+
+      if (vanilla) {
+        const row = document.createElement("div");
+        row.className =
+          "flex items-center gap-2 min-w-0 bg-background-50 rounded-lg px-3 py-1.5";
+        const name = document.createElement("span");
+        name.className = "text-sm text-text-80 flex-1 min-w-0 truncate";
+        name.textContent = `Minecraft ${vanilla.release.version} (vanilla, from Mojang)`;
+        row.appendChild(name);
+        const removeBtn = document.createElement("button");
+        removeBtn.type = "button";
+        removeBtn.textContent = "✕";
+        removeBtn.title = "Remove";
+        removeBtn.className =
+          "text-text-50 hover:text-text text-xs w-5 h-5 flex items-center justify-center cursor-pointer";
+        removeBtn.addEventListener("click", async () => {
+          vanilla = null;
+          setVanillaPreference(false);
+          renderPackList();
+          await rebuildResourcePacks();
+          mini = await buildMini();
+          update();
+        });
+        row.appendChild(removeBtn);
+        packListEl.appendChild(row);
+      }
+    }
+
+    async function enableVanilla() {
+      if (vanillaLoading) return;
+      vanillaLoading = true;
+      updateVanillaBtn();
+      try {
+        const release = await latestRelease();
+        const jar = await clientJar(release, (loaded, total) => {
+          if (total) updateVanillaBtn(`${Math.round((loaded / total) * 100)}%`);
+        });
+        updateVanillaBtn();
+        vanilla = { release, jar };
+        await rebuildResourcePacks();
+        setVanillaPreference(true);
+      } catch (err) {
+        console.error("Could not load vanilla textures:", err);
+        vanilla = null;
+      } finally {
+        vanillaLoading = false;
+      }
+      renderPackList();
+      mini = await buildMini();
+      update();
     }
 
     async function buildMini() {
       const raw = await MinecraftTranslations.get(currentLang);
       const verbose = false;
-      return MiniMessage.builder()
+      const builder = MiniMessage.builder()
         .strict(strictMode)
         .postProcessor((c: any) => {
           return verbose ? c : c.compact();
         })
-        .translations(raw)
-        .resourcePacks(resourcePacks)
-        .build();
+        .resourcePacks(resourcePacks);
+      if (raw) builder.translations(raw);
+      const built = builder.build();
+      // Bridge for tooltip.ts, which needs the instance to apply DOM effects.
+      (window as any).__mini = built;
+      return built;
     }
 
     packFiles = await loadPersistedPackFiles();
@@ -233,6 +339,10 @@ export function initApp(): void {
 
     initPlainTextContentEditable(input!, update);
     update();
+    updateVanillaBtn();
+
+    vanillaBtn?.addEventListener("click", () => void enableVanilla());
+    if (getVanillaPreference()) void enableVanilla();
 
     if (strictToggle && strictKnob && strictLabel) {
       strictToggle.addEventListener("click", async () => {

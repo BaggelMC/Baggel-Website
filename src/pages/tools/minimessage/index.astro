@@ -8,6 +8,7 @@ import "../../../styles/MiniMessageTool.css";
 <Layout title="MiniMessage" titleSuffix="Tool">
   <Fragment slot="head">
     <script src="/tools/minimessage/minimessage.umd.js" is:inline></script>
+    <script src="/tools/minimessage/pack-loader.umd.js" is:inline></script>
 
     <noscript>
       <style>
@@ -124,13 +125,21 @@ import "../../../styles/MiniMessageTool.css";
               </svg>
             </div>
           </div>
-          <div class="flex items-center gap-3">
+          <div class="flex flex-wrap items-center gap-3">
             <label
               for="resourcepack-input"
               class="text-sm text-text-80 shrink-0 cursor-pointer bg-background-50 hover:bg-background-100 rounded-lg px-3 py-1.5 transition-colors duration-200"
             >
               Upload Resource Pack
             </label>
+            <button
+              type="button"
+              id="vanilla-pack-btn"
+              title="Downloads the vanilla client JAR from Mojang's servers once and caches it in your browser."
+              class="font-sans! text-sm text-text-80 shrink-0 cursor-pointer bg-background-50 hover:bg-background-100 rounded-lg px-3 py-1.5 transition-colors duration-200 disabled:opacity-60 disabled:cursor-wait"
+            >
+              Use Vanilla Textures
+            </button>
             <input
               type="file"
               id="resourcepack-input"
@@ -142,7 +151,7 @@ import "../../../styles/MiniMessageTool.css";
 
           <div
             id="resourcepack-list"
-            class="hidden px-4 pb-4 flex flex-col gap-2 border-t border-background-50 pt-3"
+            class="hidden w-full min-w-0 sm:px-4 sm:pb-4 flex flex-col gap-2 border-t border-background-50 pt-3"
           >
           </div>
         </div>

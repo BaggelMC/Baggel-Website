@@ -6,6 +6,13 @@ import {
 } from "../util/components";
 import type { SpriteThumbnailInfo } from "../util/components";
 
+// ResourcePacks / Key from window.adventure (minimessage.umd.js)
+type ResourcePacks = any;
+const Key = {
+  key: (namespace: string, value: string) =>
+    (window as any).adventure.Key.key(namespace, value),
+};
+
 interface AtlasId {
   namespace: string;
   id: string;
@@ -16,18 +23,7 @@ interface TextureId {
   path: string;
 }
 
-interface ResourcePacksLike {
-  listAtlases(): readonly AtlasId[];
-  listAtlasSprites(namespace: string, id: string): readonly TextureId[] | null;
-  resolveSprite(
-    atlasNamespace: string,
-    atlasId: string,
-    spriteNamespace: string,
-    spritePath: string,
-  ): SpriteThumbnailInfo | null;
-}
-
-function getResourcePacks(): ResourcePacksLike | null {
+function getResourcePacks(): ResourcePacks | null {
   return (window as any).__resourcePacks ?? null;
 }
 
@@ -41,6 +37,42 @@ function parseAtlasDisplay(display: string): AtlasId {
     namespace: display.substring(0, sep),
     id: display.substring(sep + 1),
   };
+}
+
+// Thumbnails get their own object URLs: the ones handed out by
+// Sprite.use() are revoked once the callback settles.
+const thumbCache = new WeakMap<
+  ResourcePacks,
+  Map<string, Promise<SpriteThumbnailInfo | null>>
+>();
+
+function resolveThumbnail(
+  packs: ResourcePacks,
+  atlas: AtlasId,
+  sprite: TextureId,
+): Promise<SpriteThumbnailInfo | null> {
+  let cache = thumbCache.get(packs);
+  if (!cache) thumbCache.set(packs, (cache = new Map()));
+  const id = `${atlasDisplay(atlas)};${sprite.namespace}:${sprite.path}`;
+  let hit = cache.get(id);
+  if (!hit) {
+    const s = packs.sprite(
+      Key.key(sprite.namespace, sprite.path),
+      Key.key(atlas.namespace, atlas.id),
+    );
+    hit = s
+      ? s
+          .use((info: any) => ({
+            url: URL.createObjectURL(info.blob),
+            width: info.width,
+            height: info.height,
+            animation: info.animation,
+          }))
+          .catch(() => null)
+      : Promise.resolve(null);
+    cache.set(id, hit);
+  }
+  return hit;
 }
 
 function formatArg(namespace: string, value: string): string {
@@ -74,7 +106,9 @@ export const spriteTag: TagDefinition = {
 
   modal: (): TagModalDefinition => {
     const resourcePacks = getResourcePacks();
-    const atlases = resourcePacks ? [...resourcePacks.listAtlases()] : [];
+    const atlases: AtlasId[] = resourcePacks
+      ? resourcePacks.atlases.map((k: any) => ({ namespace: k.namespace(), id: k.value() }))
+      : [];
 
     if (!resourcePacks || atlases.length === 0) {
       return {
@@ -105,18 +139,15 @@ export const spriteTag: TagDefinition = {
       if (!display) return;
 
       const atlas = parseAtlasDisplay(display);
-      const sprites =
-        resourcePacks!.listAtlasSprites(atlas.namespace, atlas.id) ?? [];
+      const sprites: TextureId[] = (
+        resourcePacks!.atlasSprites(Key.key(atlas.namespace, atlas.id)) ?? []
+      )
+        .map((k: any) => ({ namespace: k.namespace(), path: k.value() }))
+        .sort((a, b) => a.path.localeCompare(b.path));
 
       spriteList = createSpriteList<TextureId>({
         items: sprites,
-        resolve: (sprite) =>
-          resourcePacks!.resolveSprite(
-            atlas.namespace,
-            atlas.id,
-            sprite.namespace,
-            sprite.path,
-          ),
+        resolve: (sprite) => resolveThumbnail(resourcePacks!, atlas, sprite),
       });
       spriteList.render(spriteListContainer);
     }

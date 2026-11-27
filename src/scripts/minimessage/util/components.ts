@@ -303,7 +303,9 @@ export function createSpriteList<
   T extends { namespace: string; path: string },
 >(options: {
   items: readonly T[];
-  resolve: (item: T) => SpriteThumbnailInfo | null;
+  resolve: (
+    item: T,
+  ) => SpriteThumbnailInfo | null | Promise<SpriteThumbnailInfo | null>;
   placeholder?: string;
   initial?: T | null;
 }) {
@@ -328,7 +330,25 @@ export function createSpriteList<
   }
 
   function applyThumbnail(thumb: HTMLDivElement, item: T) {
-    const info = options.resolve(item);
+    const result = options.resolve(item);
+    if (result instanceof Promise) {
+      // Rows are recycled while scrolling; only paint if this row still
+      // shows the same item when the thumbnail arrives.
+      const token = itemLabel(item);
+      thumb.dataset.item = token;
+      thumb.style.backgroundImage = "";
+      result.then((info) => {
+        if (thumb.dataset.item === token) paintThumbnail(thumb, info);
+      });
+      return;
+    }
+    paintThumbnail(thumb, result);
+  }
+
+  function paintThumbnail(
+    thumb: HTMLDivElement,
+    info: SpriteThumbnailInfo | null,
+  ) {
     if (!info) {
       thumb.style.backgroundImage = "";
       thumb.style.width = `${SPRITE_THUMB_SIZE}px`;

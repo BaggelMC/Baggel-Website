@@ -1,4 +1,5 @@
 import { locales } from "@scripts/minimessage/languages";
+import { SUPPORTED_LOCALES } from "@scripts/minimessage/translations";
 
 export function initSettingsPanel(): void {
   const toggle = document.getElementById("settings-toggle");
@@ -20,7 +21,11 @@ export function initSettingsPanel(): void {
 
   if (langSelect) {
     const isMobile = window.innerWidth < 640;
-    for (const [localeCode, localeName] of Object.entries(locales)) {
+    // Other locales can't be fetched from Mojang in the browser (no CORS on
+    // resources.download.minecraft.net); see translations.ts.
+    for (const [localeCode, localeName] of Object.entries(locales).filter(
+      ([code]) => SUPPORTED_LOCALES.includes(code),
+    )) {
       const opt = document.createElement("option");
       opt.value = localeCode;
       opt.textContent = isMobile ? localeCode : localeName;

@@ -14,7 +14,6 @@
     "@astrojs/sitemap": "^3.7.4",
     "@astrojs/starlight": "^0.42.6",
     "@jaames/iro": "^5.5.2",
-    "@minimessage-js/fetch-translations": "^2.0.1",
     "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.2",
     "@tailwindcss/vite": "^4.3.0",

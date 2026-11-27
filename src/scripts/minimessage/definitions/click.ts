@@ -139,8 +139,11 @@ export const clickTag: TagDefinition = {
 
       submit() {
         const action = getSelected();
+        // Quote the value: unquoted values starting with "/" (commands) don't
+        // parse, and ":" / ">" would end the argument early.
+        const value = `'${input.getValue().replace(/\\/g, "\\\\").replace(/'/g, "\\'")}'`;
         return {
-          start: `<click:${action?.value ?? actionDropdown.getValue()}:${input.getValue()}>`,
+          start: `<click:${action?.value ?? actionDropdown.getValue()}:${value}>`,
           end: null,
         };
       },

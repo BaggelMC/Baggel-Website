@@ -9,8 +9,8 @@ export function initTooltip(): void {
     if (!target) return;
     mcTooltip.innerHTML = target.getAttribute("data-mc-tooltip") ?? "";
     mcTooltip.style.display = "block";
-    //@ts-ignore
-    window.adventure.DomEffects.apply(mcTooltip);
+    const mini = (window as any).__mini;
+    if (mini) (window as any).adventure.DomEffects.apply(mini, mcTooltip);
   });
 
   outputDom.addEventListener("mouseout", (e) => {
