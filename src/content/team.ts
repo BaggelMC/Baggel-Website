@@ -15,6 +15,16 @@ export interface Member {
     role: string;
     skin: string;
     description: string;
+    /**
+     * A YouTube video for the profile card. Nothing is loaded from YouTube
+     * until the visitor confirms, so put videos here, never as an iframe in
+     * the description.
+     */
+    video?: {
+        youtubeId: string;
+        /** Extra player parameters, such as "controls=0" */
+        params?: string;
+    };
 }
 
 export const members: Member[] = [
@@ -30,7 +40,8 @@ export const members: Member[] = [
         name: "Mathias2246",
         role: "Founder & Lead Developer",
         skin: Mathias2246Skin.src,
-        description: "<p><iframe width=\"100%\" height=\"100%\" src=\"https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?si=WZ9uxRqqDUZAi0q&controls=0&disablekb=1&autoplay=1\" title=\"YouTube video player\" frameborder=\"0\" allow=\"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share\" referrerpolicy=\"strict-origin-when-cross-origin\" allowfullscreen=\"\"></iframe></p>"
+        description: "",
+        video: { youtubeId: "dQw4w9WgXcQ", params: "controls=0&disablekb=1" }
     },
     {
         id: "pekantv",

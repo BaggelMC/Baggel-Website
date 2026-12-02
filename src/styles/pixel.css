@@ -1,15 +1,16 @@
+/* The iro.js color picker (MiniMessage tool) is excluded so its wheel and sliders stay round. */
 @supports (corner-shape: bevel) {
-  *,
-  *::before,
-  *::after {
+  :where(*:not(.IroColorPicker, .IroColorPicker *)),
+  :where(*:not(.IroColorPicker *))::before,
+  :where(*:not(.IroColorPicker *))::after {
     corner-shape: bevel;
   }
 }
 
 @supports not (corner-shape: bevel) {
-  *,
-  *::before,
-  *::after {
+  :where(*:not(.IroColorPicker, .IroColorPicker *)),
+  :where(*:not(.IroColorPicker *))::before,
+  :where(*:not(.IroColorPicker *))::after {
     border-radius: 0 !important;
   }
 }
