@@ -1,127 +1,370 @@
 ---
 import { LINKS } from "../../../config";
 import DefaultLayout from "../../../layouts/DefaultLayout.astro";
-import Separator from "@components/ui/Separator.astro";
-import CoreDownload from "@components/tools/CoreDownload.astro";
+import "../../../styles/plugin.css";
 
 // @ts-ignore
-import logoSrc from "@assets/images/buildmc-core.png?format=webp&w=800";
+import logo from "@assets/images/buildmc-core.png?format=webp&w=640";
+// @ts-ignore
+import claimShowcase from "@assets/docs/images/claims/claim-showcase.png?format=webp&w=1100";
+// @ts-ignore
+import protectionsUi from "@assets/docs/images/claims/protections-ui.png?format=webp&w=540";
+// @ts-ignore
+import elytra from "@assets/docs/images/spawn-elytra/showcase.png?format=webp&w=1200";
+// @ts-ignore
+import endPortal from "@assets/docs/images/end-event/end-portal.png?format=webp&w=1200";
+// @ts-ignore
+import endBroadcast from "@assets/docs/images/end-event/broadcast.png?format=webp&w=480";
+// @ts-ignore
+import status from "@assets/docs/images/status/showcase.png?format=webp&w=1200";
+// @ts-ignore
+import playerHead from "@assets/docs/images/player-heads/showcase.png?format=webp&w=675";
+// @ts-ignore
+import deaths from "@assets/docs/images/deaths/showcase.png?format=webp&w=735";
+
+const docs = "/de/core";
+
+const features = [
+  {
+    eyebrow: "Claims",
+    title: "Dein Bau bleibt dein Bau",
+    text: "Chunk-basierte Claims für Spieler und Teams, dazu Server- und Platzhalter-Claims für Admins. Welche Aktionen geschützt sind, stellst du pro Claim in einem Menü im Spiel ein.",
+    image: protectionsUi,
+    size: { width: 540, height: 683 },
+    alt: "Menü im Spiel, in dem die Schutzregeln eines Claims umgeschaltet werden",
+    href: `${docs}/player/claims/introduction/`,
+    narrow: true,
+  },
+  {
+    eyebrow: "Spawn-Elytra",
+    title: "Losfliegen ohne Elytra",
+    text: "In der Zone am Spawn genügt ein Doppelsprung zum Gleiten, mit einem einmaligen Boost. So verteilen sich zum Season-Start alle bequem über die Karte.",
+    image: elytra,
+    size: { width: 1200, height: 699 },
+    alt: "Spieler in der Elytra-Zone mit dem Hinweis, mit F zu boosten",
+    href: `${docs}/player/spawn-elytra/`,
+  },
+  {
+    eyebrow: "End-Event",
+    title: "Das End öffnet, wenn ihr bereit seid",
+    text: "Das End bleibt gesperrt, bis ein Admin es per Befehl freigibt. Alle Spieler bekommen die Ankündigung direkt im Spiel, ein Neustart ist nicht nötig.",
+    image: endPortal,
+    size: { width: 1200, height: 699 },
+    alt: "Geschlossenes Endportal mit dem Hinweis, dass das End gesperrt ist",
+    inset: endBroadcast,
+    insetAlt: "Chat-Ankündigung: Das End wurde geöffnet",
+    href: `${docs}/admin/end-event/`,
+  },
+  {
+    eyebrow: "Status",
+    title: "Zeig, was du gerade machst",
+    text: "Spieler setzen sich ein farbiges Präfix vor ihren Namen. Welche Status es gibt und wer sie nutzen darf, legst du in der Konfiguration fest.",
+    image: status,
+    size: { width: 1200, height: 699 },
+    alt: "Spielername mit farbigem Status-Präfix über dem Kopf und im Chat",
+    href: `${docs}/player/status/`,
+  },
+];
+
+const trophies = [
+  {
+    title: "Spielerköpfe",
+    text: "Beim Tod bleibt ein Kopf mit Todesnachricht zurück, eine Trophäe zum Sammeln.",
+    image: playerHead,
+    size: { width: 675, height: 192 },
+    alt: "Tooltip eines Spielerkopfs mit Todesnachricht",
+    href: `${docs}/admin/player-heads/`,
+  },
+  {
+    title: "Tode nachschlagen",
+    text: "Jeder Tod wird mit Zeitpunkt und Inventar gespeichert, damit Admins Verlorenes zurückgeben können.",
+    image: deaths,
+    size: { width: 735, height: 102 },
+    alt: "Liste gespeicherter Tode eines Spielers im Chat",
+    href: `${docs}/admin/deaths/`,
+  },
+];
+
+const extras = [
+  ["Spawn-Teleport", "/spawn mit einstellbarer Wartezeit."],
+  ["Deutsch & Englisch", "Jeder Spieler sieht Texte in seiner Sprache."],
+  ["Konfigurierbar", "Jedes System lässt sich einzeln anpassen."],
+  ["Guides", "Eigene Anleitungen, die Spieler im Spiel öffnen können."],
+];
+
+const apiExample = `<dependency>
+    <groupId>net.mathias2246</groupId>
+    <artifactId>buildmc-api</artifactId>
+    <version>1.1.0-SNAPSHOT</version>
+    <scope>provided</scope>
+</dependency>`;
 ---
 
-<DefaultLayout title="Core Plugin">
-  <div class="max-w-5xl mx-auto px-8 py-20 text-text font-sans">
-    <div class="flex justify-center mb-6">
-      <img src={logoSrc} alt="BuildMC-Core Logo" class="w-160 h-auto" />
-    </div>
-
-    <CoreDownload lang="de" />
-
-    <Separator margin_sides="0" />
-
-    <!-- Documentation Button -->
-    <div class="flex flex-col sm:flex-row items-center justify-center gap-6">
-      <a
-        href="/core/"
-        class="px-6 py-3 rounded-2xl bg-secondary text-text font-bold transition duration-300 hover:bg-accent hover:text-background hover:scale-105"
-      >
-        Dokumentation
-      </a>
-    </div>
-
-    <Separator margin_sides="0" />
-
-    <div class="space-y-8 text-base leading-base text-text/90">
-      <p class="md:text-lg md:leading-lg sm:text-base text-text">
-        <strong class="text-primary">BuildMC-Core</strong> ist das Herzstück des
-        <a class="text-accent" href="../../../projects/buildmc/">BuildMC-SMP</a
-        >-Projekts. Ein eigenes Plugin, das eine Vielzahl von
-        Drittanbieter-Lösungen durch ein einziges, zuverlässiges und
-        einheitliches System ersetzt. Mit der Zeit stießen wir bei den
-        verwendeten Plugins auf Einschränkungen, Fehler und unpassende
-        Funktionen. Um diese Probleme zu beheben, haben wir eine interne Lösung
-        entwickelt, die perfekt auf die Bedürfnisse unseres Servers abgestimmt
-        ist.
-      </p>
-
-      <p>
-        <strong class="text-primary">BuildMC-Core</strong> vereint wichtige Gameplay-
-        und Administrationsfunktionen in einem einzigen, leistungsstarken Plugin.
-        Mit Mehrsprachigkeit, umfangreichen Konfigurationsmöglichkeiten und einer
-        erweiterbaren API für Entwickler.
-      </p>
-
-      <h2
-        class="text-md md:text-xl leading-xl text-primary mt-12 mb-6 font-minecraft"
-      >
-        Kernfunktionen
-      </h2>
-
-      <ul class="space-y-4 list-disc list-inside text-text-50">
-        <li class="mb-6">
-          <strong class="text-accent">Claim-System:</strong> Ein robustes, chunk-basiertes
-          Claim-System mit Benutzeroberfläche zur Verwaltung von Berechtigungen und
-          Schutz. Unterstützt sowohl Spieler als auch Teams.
-        </li>
-        <li class="mb-6">
-          <strong class="text-accent">Spawn-Elytra:</strong> Ermöglicht es Spielern,
-          vom Spawn aus zu gleiten, auch ohne Elytra im Inventar. Perfekt für Erkundung.
-          Enthält eine einmalige Boost-Funktion.
-        </li>
-        <li class="mb-6">
-          <strong class="text-accent">End-Event:</strong> Die End-Dimension ist anfangs
-          gesperrt und kann von Administratoren freigeschaltet werden, was eine globale
-          Ingame-Ankündigung auslöst.
-        </li>
-        <li class="mb-6">
-          <strong class="text-accent">Spielerköpfe:</strong> Spieler lassen beim Tod
-          ihre Köpfe fallen, ein sammelbares Trophäensystem.
-        </li>
-        <li class="mb-6">
-          <strong class="text-accent">Status:</strong> Weise Spielern Status zu, mit
-          Regeln, welche Spieler auf welche Funktionen Zugriff haben.
-        </li>
-        <li class="mb-6">
-          <strong class="text-accent">Übersetzungen:</strong> Vollständige Unterstützung
-          für Deutsch und Englisch direkt integriert.
-        </li>
-        <li class="mb-6">
-          <strong class="text-accent">Detaillierte Konfiguration:</strong> Jedes System
-          kann individuell angepasst werden, um das Gameplay und die Verwaltungspräferenzen
-          deines Servers perfekt abzustimmen.
-        </li>
-        <li class="mb-6">
-          <strong class="text-accent">Entwickler-API:</strong> Erweitere und integriere
-          BuildMC-Core in deine eigenen Plugins über eine saubere, dokumentierte API.
-        </li>
-      </ul>
-
-      <!-- Open Source Section -->
-      <h2 class="text-xl leading-xl text-primary mt-12 mb-6 font-minecraft">
-        Open Source
-      </h2>
-
-      <p>
-        <strong class="text-primary">BuildMC-Core</strong> ist vollständig Open Source.
-        Die Entwicklung findet öffentlich auf unserer selbst gehosteten Forgejo-Instanz
-        statt. Dort kannst du den Quellcode einsehen, Issues melden oder direkt
-        beitragen.
-      </p>
-
-      <div class="mt-6">
-        <a
-          class="text-accent font-bold"
-          href={LINKS.core_plugin_forgejo}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Forgejo-Repository
-        </a>
+<DefaultLayout
+  title="BuildMC Core"
+  meta_description="BuildMC-Core: Claims, Spawn-Elytra, End-Event und mehr in einem Open-Source-Plugin für Minecraft-SMP-Server."
+>
+  <div class="plugin">
+    <section>
+      <div class="hero">
+        <div>
+          <h1>
+            <img src={logo} alt="BuildMC Core" width="640" height="290" class="hero-logo" />
+          </h1>
+          <p class="plugin-lead">
+            Das Herzstück unseres SMP: ein Plugin, das einen ganzen Stapel
+            Drittanbieter-Lösungen ersetzt.
+          </p>
+          <div class="plugin-actions">
+            <a class="plugin-btn plugin-btn--solid" href={LINKS.core_plugin_download_modrinth} target="_blank" rel="noopener noreferrer">
+              Download
+            </a>
+            <a class="plugin-btn plugin-btn--line" href={`${docs}/`}>Dokumentation</a>
+          </div>
+          <a class="plugin-link" href={LINKS.core_plugin_forgejo} target="_blank" rel="noopener noreferrer">
+            Quellcode auf Forgejo →
+          </a>
+        </div>
+        <figure class="shot">
+          <img src={claimShowcase} alt="Ein geschützter Claim: Der Block lässt sich nicht abbauen" width="1100" height="641" fetchpriority="high" />
+          <figcaption>„This block is protected by a land claim“</figcaption>
+        </figure>
       </div>
 
-      <p class="mt-4 text-sm text-text/70">
-        Hinweis: Das frühere GitHub-Repository wird nicht mehr gepflegt und ist
-        veraltet.
+      <dl class="plugin-facts plugin-panel">
+        <div><dt>Gemacht für</dt><dd>SMP-Server</dd></div>
+        <div><dt>Benötigt</dt><dd><a class="plugin-text-link" href={LINKS.protocollib} target="_blank" rel="noopener noreferrer">ProtocolLib</a></dd></div>
+        <div><dt>Sprachen</dt><dd>Deutsch, Englisch</dd></div>
+        <div><dt>Lizenz</dt><dd>Open Source</dd></div>
+      </dl>
+    </section>
+
+    <section class="features">
+      {
+        features.map((f) => (
+          <article class:list={["feature", f.narrow && "feature--narrow"]}>
+            <div>
+              <p class="plugin-eyebrow">{f.eyebrow}</p>
+              <h2>{f.title}</h2>
+              <p class="plugin-copy">{f.text}</p>
+              <a class="plugin-link" href={f.href} aria-label={`Mehr zu ${f.eyebrow}`}>
+                Mehr dazu →
+              </a>
+            </div>
+            <div class="shot">
+              <img src={f.image} alt={f.alt} {...f.size} loading="lazy" decoding="async" />
+              {f.inset && (
+                <img src={f.inset} alt={f.insetAlt} width="480" height="108" loading="lazy" decoding="async" class="shot-inset" />
+              )}
+            </div>
+          </article>
+        ))
+      }
+    </section>
+
+    <section>
+      <h2>Und noch mehr</h2>
+      <div class="trophies">
+        {
+          trophies.map((t) => (
+            <a class="trophy plugin-panel" href={t.href}>
+              <div class="trophy-image">
+                <img src={t.image} alt={t.alt} {...t.size} loading="lazy" decoding="async" />
+              </div>
+              <h3>{t.title}</h3>
+              <p>{t.text}</p>
+            </a>
+          ))
+        }
+      </div>
+      <dl class="extras">
+        {extras.map(([term, text]) => (
+          <div><dt>{term}</dt><dd>{text}</dd></div>
+        ))}
+      </dl>
+    </section>
+
+    <section class="api">
+      <div>
+        <p class="plugin-eyebrow">Für Entwickler</p>
+        <h2>Erweiterbar per API</h2>
+        <p class="plugin-copy">
+          Registriere eigene Claim-Protections, reagiere auf Events und baue
+          Erweiterungen auf <code>buildmc-api</code> auf.
+        </p>
+        <a class="plugin-link" href="/core/dev/">Zur Entwickler-Doku →</a>
+      </div>
+      <pre class="plugin-panel" tabindex="0"><code>{apiExample}</code></pre>
+    </section>
+
+    <section>
+      <h2>In drei Schritten startklar</h2>
+      <ol class="plugin-steps">
+        <li class="plugin-panel">
+          BuildMC-Core und <a class="plugin-text-link" href={LINKS.protocollib} target="_blank" rel="noopener noreferrer">ProtocolLib</a> herunterladen.
+        </li>
+        <li class="plugin-panel">Beide <code>.jar</code>-Dateien in den <code>plugins</code>-Ordner legen.</li>
+        <li class="plugin-panel">Server neu starten und die Konfiguration anpassen.</li>
+      </ol>
+      <div class="plugin-actions">
+        <a class="plugin-btn plugin-btn--solid" href={LINKS.core_plugin_download_modrinth} target="_blank" rel="noopener noreferrer">
+          Alle Versionen auf Modrinth
+        </a>
+        <a class="plugin-btn plugin-btn--line" href={`${docs}/admin/install/`}>Installationsanleitung</a>
+      </div>
+      <p class="note">
+        Entwickelt wird öffentlich auf unserer Forgejo-Instanz. Das frühere
+        GitHub-Repository wird nicht mehr gepflegt.
       </p>
-    </div>
+    </section>
   </div>
 </DefaultLayout>
+
+<style>
+  .hero,
+  .feature,
+  .api {
+    display: grid;
+    gap: 2.5rem;
+    align-items: center;
+  }
+
+  .hero-logo {
+    width: min(20rem, 100%);
+    height: auto;
+  }
+
+  .shot {
+    position: relative;
+    min-width: 0;
+  }
+
+  .shot > img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 3px solid var(--color-background-50);
+    border-radius: var(--radius-xl);
+  }
+
+  figcaption {
+    margin-top: 0.5rem;
+    font-size: var(--text-xs);
+    color: var(--color-text-100);
+  }
+
+  .shot > .shot-inset {
+    position: absolute;
+    right: -0.5rem;
+    bottom: -1.5rem;
+    width: 60%;
+    border-color: var(--color-accent);
+  }
+
+  .features {
+    display: grid;
+    gap: 5rem;
+  }
+
+  .feature--narrow .shot {
+    justify-self: center;
+    width: min(100%, 22rem);
+  }
+
+  .trophies {
+    display: grid;
+    gap: 1rem;
+    margin-top: 2rem;
+  }
+
+  .trophy {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    min-width: 0;
+    padding: 1.25rem;
+    transition: border-color 0.15s;
+  }
+
+  .trophy:hover {
+    border-color: var(--color-accent);
+  }
+
+  .trophy-image {
+    display: flex;
+    align-items: center;
+    min-height: 9rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .trophy-image img {
+    width: 100%;
+    height: auto;
+  }
+
+  .trophy p,
+  .extras dd {
+    color: var(--color-text-50);
+    font-size: var(--text-sm);
+  }
+
+  .extras {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+    gap: 1.5rem;
+    margin-top: 2.5rem;
+  }
+
+  .extras div {
+    padding-left: 1rem;
+    border-left: 3px solid var(--color-secondary);
+  }
+
+  .extras dt {
+    font-family: var(--font-minecraft);
+    color: var(--color-primary);
+  }
+
+  pre {
+    min-width: 0;
+    overflow-x: auto;
+    padding: 1.25rem;
+    font-size: var(--text-xs);
+    line-height: 1.7;
+  }
+
+  .note {
+    margin-top: 1.5rem;
+    font-size: var(--text-sm);
+    color: var(--color-text-100);
+  }
+
+  @media (min-width: 48rem) {
+    .trophies {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  @media (min-width: 56rem) {
+    .hero {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    }
+
+    .api {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .feature {
+      grid-template-columns: 2fr 3fr;
+      gap: 4rem;
+    }
+
+    .feature:nth-child(even) {
+      grid-template-columns: 3fr 2fr;
+    }
+
+    .feature:nth-child(even) > :first-child {
+      order: 2;
+    }
+  }
+</style>

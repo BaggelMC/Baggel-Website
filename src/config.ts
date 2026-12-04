@@ -16,7 +16,11 @@ export const LINKS = {
     core_plugin_download_github: "https://github.com/BaggelMC/BuildMC-Core-Plugin/releases",
     core_plugin_download_spigot: "https://www.spigotmc.org/resources/buildmc-core-spigot.127607/",
     core_plugin_download_modrinth: "https://modrinth.com/plugin/buildmc-core/versions",
-    core_plugin_download_hangar: "https://hangar.papermc.io/BuildMC/BuildMC-Core/versions"
+    core_plugin_download_hangar: "https://hangar.papermc.io/BuildMC/BuildMC-Core/versions",
+
+    seedguard_forgejo: "https://git.mathias2246.net/BuildMC/SeedGuard",
+    seedguard_download_modrinth: "https://modrinth.com/plugin/buildmc-seedguard/versions",
+    protocollib: "https://www.spigotmc.org/resources/protocollib.1997/"
 }
 
 export const RESOURCES = {

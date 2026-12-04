@@ -1,0 +1,149 @@
+/* Shared by the plugin pages (/tools/core, /tools/seedguard) */
+.plugin {
+  max-width: 68rem;
+  margin: 0 auto;
+  padding: 3.5rem 1.25rem 5rem;
+}
+
+.plugin > section + section {
+  margin-top: 6rem;
+}
+
+.plugin-eyebrow {
+  margin-bottom: 0.75rem;
+  font-size: var(--text-xs);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+}
+
+.plugin h2 {
+  font-size: var(--text-2xl);
+  line-height: 1.5;
+  color: var(--color-primary);
+}
+
+.plugin h3 {
+  font-size: var(--text-xl);
+  color: var(--color-primary);
+}
+
+.plugin-lead {
+  margin-top: 1rem;
+  max-width: 38rem;
+  font-size: var(--text-lg);
+  color: var(--color-text-50);
+}
+
+.plugin-copy {
+  margin-top: 0.75rem;
+  max-width: 38rem;
+  color: var(--color-text-50);
+}
+
+.plugin-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 2rem;
+}
+
+.plugin-btn {
+  display: inline-block;
+  padding: 0.75rem 1.4rem;
+  border: 2px solid var(--color-accent);
+  border-radius: var(--radius-lg);
+  font-family: var(--font-minecraft);
+  transition: filter 0.15s, background 0.15s;
+}
+
+.plugin-btn--solid {
+  background: var(--color-accent);
+  color: var(--color-background);
+}
+
+.plugin-btn--solid:hover {
+  filter: brightness(1.12);
+}
+
+.plugin-btn--line:hover {
+  background: color-mix(in srgb, var(--color-accent) 18%, transparent);
+}
+
+.plugin-link {
+  display: inline-block;
+  margin-top: 1.25rem;
+  font-family: var(--font-minecraft);
+  color: var(--color-accent);
+}
+
+.plugin-link:hover,
+.plugin-text-link:hover {
+  text-decoration: underline;
+}
+
+.plugin-text-link {
+  color: var(--color-accent);
+}
+
+.plugin :is(a, summary):focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 3px;
+}
+
+.plugin-panel {
+  border: 1px solid var(--color-background-50);
+  border-radius: var(--radius-xl);
+  background: color-mix(in srgb, var(--color-background) 82%, transparent);
+}
+
+.plugin-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  margin-top: 3rem;
+}
+
+.plugin-facts > div {
+  padding: 1rem 1.25rem;
+}
+
+.plugin-facts dt {
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--color-text-100);
+}
+
+.plugin-facts dd {
+  margin-top: 0.2rem;
+  font-family: var(--font-minecraft);
+}
+
+.plugin-steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: 1rem;
+  margin-top: 2rem;
+  counter-reset: step;
+  list-style: none;
+}
+
+.plugin-steps li {
+  padding: 1.25rem;
+  color: var(--color-text-50);
+  counter-increment: step;
+}
+
+.plugin-steps li::before {
+  content: counter(step);
+  display: block;
+  margin-bottom: 0.5rem;
+  font-family: var(--font-minecraft);
+  font-size: var(--text-2xl);
+  color: var(--color-accent);
+}
+
+.plugin code {
+  font-family: var(--font-sans);
+  color: var(--color-primary);
+}

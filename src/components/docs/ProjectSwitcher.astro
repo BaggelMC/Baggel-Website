@@ -1,0 +1,175 @@
+---
+import { DOCS_PROJECTS, projectForPath, type DocsSlug } from "../../docs/projects";
+
+// @ts-ignore
+import coreIcon from "@assets/logo.png?format=webp&w=64&h=64";
+// @ts-ignore
+import seedguardIcon from "@assets/images/seedguard.png?format=webp&w=64&h=64";
+
+const icons: Record<DocsSlug, string> = {
+  core: coreIcon,
+  seedguard: seedguardIcon,
+};
+
+const { locale } = Astro.locals.starlightRoute;
+const lang = locale === "de" ? "de" : "en";
+const prefix = locale ? `/${locale}` : "";
+const current = projectForPath(Astro.url.pathname);
+const heading = lang === "de" ? "Dokumentation wählen" : "Choose documentation";
+---
+
+<docs-switcher>
+  <details>
+    <summary>
+      {current && <img src={icons[current.slug]} alt="" width="32" height="32" />}
+      <span class="text">
+        <span class="name">{current?.label ?? heading}</span>
+        {current && <span class="description">{current.description[lang]}</span>}
+      </span>
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="m7 9 5-5 5 5M7 15l5 5 5-5" />
+      </svg>
+    </summary>
+    <ul aria-label={heading}>
+      {
+        DOCS_PROJECTS.map((project) => (
+          <li>
+            <a
+              href={`${prefix}/${project.slug}/`}
+              aria-current={project === current ? "true" : undefined}
+            >
+              <img src={icons[project.slug]} alt="" width="32" height="32" />
+              <span class="text">
+                <span class="name">{project.label}</span>
+                <span class="description">{project.description[lang]}</span>
+              </span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </details>
+</docs-switcher>
+
+<script>
+  class DocsSwitcher extends HTMLElement {
+    connectedCallback() {
+      const details = this.querySelector("details")!;
+      const summary = this.querySelector("summary")!;
+
+      this.addEventListener("keydown", (e) => {
+        if (e.key !== "Escape" || !details.open) return;
+        e.preventDefault();
+        e.stopPropagation(); // don't also close the mobile sidebar
+        details.open = false;
+        summary.focus();
+      });
+
+      document.addEventListener("click", (e) => {
+        if (!this.contains(e.target as Node)) details.open = false;
+      });
+      this.addEventListener("focusout", (e) => {
+        if (e.relatedTarget && !this.contains(e.relatedTarget as Node))
+          details.open = false;
+      });
+    }
+  }
+  customElements.define("docs-switcher", DocsSwitcher);
+</script>
+
+<style>
+  docs-switcher {
+    display: block;
+    position: relative;
+    margin-bottom: 1rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--sl-color-hairline-light);
+  }
+
+  summary,
+  a {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.5rem 0.625rem;
+    cursor: pointer;
+    text-decoration: none;
+    color: var(--sl-color-white);
+  }
+
+  summary {
+    list-style: none;
+    border: 1px solid var(--sl-color-gray-4);
+    border-radius: 0.5rem;
+    background: var(--sl-color-gray-6);
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  summary:hover,
+  details[open] summary {
+    border-color: var(--sl-color-accent);
+  }
+
+  img {
+    width: 2rem;
+    height: 2rem;
+    flex-shrink: 0;
+    object-fit: contain;
+  }
+
+  .text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    line-height: 1.35;
+  }
+
+  .name {
+    font-size: var(--sl-text-sm);
+    font-weight: 600;
+  }
+
+  .description {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+
+  svg {
+    width: 1rem;
+    height: 1rem;
+    flex-shrink: 0;
+    margin-inline-start: auto;
+    color: var(--sl-color-gray-3);
+  }
+
+  ul {
+    position: absolute;
+    inset-inline: 0;
+    top: calc(100% - 0.75rem);
+    z-index: 10;
+    margin: 0;
+    padding: 0.25rem;
+    list-style: none;
+    border: 1px solid var(--sl-color-gray-4);
+    border-radius: 0.5rem;
+    background: var(--sl-color-gray-6);
+    box-shadow: var(--sl-shadow-lg);
+  }
+
+  /* Starlight adds top margins between list siblings in the sidebar */
+  li {
+    margin: 0;
+  }
+
+  a:hover {
+    background: var(--sl-color-gray-5);
+  }
+
+  a[aria-current] {
+    background: var(--sl-color-accent-low);
+    box-shadow: inset 3px 0 0 var(--sl-color-accent);
+  }
+</style>

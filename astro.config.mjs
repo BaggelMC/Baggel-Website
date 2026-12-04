@@ -14,6 +14,8 @@ import starlightLinksValidator from "starlight-links-validator";
 
 import { fileURLToPath } from "node:url";
 
+import { DOCS_PROJECTS } from "./src/docs/projects";
+
 /** @param {string} p */
 const fromRoot = (p) =>
   fileURLToPath(new URL(p, import.meta.url)).replace(/\\/g, "/");
@@ -67,6 +69,17 @@ export default defineConfig({
           href: "https://discord.gg/p8wBMZXAfb",
         },
       ],
+
+      // One sidebar group per project; docs/sidebar-middleware.ts then shows
+      // only the group of the project that is being read.
+      sidebar: DOCS_PROJECTS.map(({ label, directory }) => ({
+        label,
+        items: [{ autogenerate: { directory } }],
+      })),
+      routeMiddleware: "./src/docs/sidebar-middleware.ts",
+      components: {
+        Sidebar: "./src/components/docs/Sidebar.astro",
+      },
 
       plugins: [starlightLinksValidator()],
     }),

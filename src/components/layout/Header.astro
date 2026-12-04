@@ -18,7 +18,8 @@ const { showSubbar = true } = Astro.props;
 
 type Icon = keyof typeof icons;
 type NavLink = { label: string; href: string; icon?: Icon };
-type NavGroup = { label: string; icon?: Icon; children: NavLink[] };
+type NavSection = { heading?: string; links: NavLink[] };
+type NavGroup = { label: string; icon?: Icon; sections: NavSection[] };
 type NavItem = NavLink | NavGroup;
 
 // Lucide-style 24x24 stroke icons (inner SVG markup)
@@ -43,14 +44,20 @@ const nav: NavItem[] = [
   {
     label: "Projekte",
     icon: "box",
-    children: [{ label: "BuildMC", href: "/projects/buildmc" }],
+    sections: [{ links: [{ label: "BuildMC", href: "/projects/buildmc" }] }],
   },
   {
     label: "Tools",
     icon: "wrench",
-    children: [
-      { label: "Core-Plugin", href: "/tools/core" },
-      { label: "MiniMessage", href: "/tools/minimessage" },
+    sections: [
+      { links: [{ label: "MiniMessage", href: "/tools/minimessage" }] },
+      {
+        heading: "Plugins",
+        links: [
+          { label: "BuildMC Core", href: "/tools/core" },
+          { label: "SeedGuard", href: "/tools/seedguard" },
+        ],
+      },
     ],
   },
   { label: "Galerie", href: "/gallery", icon: "image" },
@@ -62,7 +69,7 @@ const isCurrent = (href: string) =>
   href === "/" ? currentPath === "/" : currentPath.startsWith(href);
 const ariaCurrent = (href: string) => (isCurrent(href) ? "page" : undefined);
 const groupActive = (group: NavGroup) =>
-  group.children.some((c) => isCurrent(c.href));
+  group.sections.some((s) => s.links.some((c) => isCurrent(c.href)));
 
 const svgAttrs = {
   "aria-hidden": "true",
@@ -110,7 +117,7 @@ const svgAttrs = {
       <ul data-popup-group>
         {
           nav.map((item, i) =>
-            "children" in item ? (
+            "sections" in item ? (
               <li data-dropdown data-popup>
                 <button
                   type="button"
@@ -123,15 +130,24 @@ const svgAttrs = {
                   <svg {...svgAttrs} class="bh-chevron" set:html={icons.chevron} />
                 </button>
                 <div id={`submenu-${i}`} class="bh-menu hidden">
-                  <ul>
-                    {item.children.map((child) => (
-                      <li>
-                        <a href={child.href} aria-current={ariaCurrent(child.href)}>
-                          {child.label}
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
+                  {item.sections.map((section, s) => (
+                    <div class="bh-menu-section">
+                      {section.heading && (
+                        <p id={`submenu-${i}-${s}`} class="bh-menu-heading">
+                          {section.heading}
+                        </p>
+                      )}
+                      <ul aria-labelledby={section.heading && `submenu-${i}-${s}`}>
+                        {section.links.map((child) => (
+                          <li>
+                            <a href={child.href} aria-current={ariaCurrent(child.href)}>
+                              {child.label}
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
                 </div>
               </li>
             ) : (
@@ -199,7 +215,7 @@ const svgAttrs = {
     <ul>
       {
         nav.map((item, i) =>
-          "children" in item ? (
+          "sections" in item ? (
             <li data-dropdown>
               <button
                 type="button"
@@ -212,12 +228,17 @@ const svgAttrs = {
                 <svg {...svgAttrs} class="bh-chevron" set:html={icons.chevron} />
               </button>
               <ul id={`m-submenu-${i}`} class="hidden">
-                {item.children.map((child) => (
-                  <li>
-                    <a href={child.href} aria-current={ariaCurrent(child.href)}>
-                      {child.label}
-                    </a>
-                  </li>
+                {item.sections.map((section) => (
+                  <>
+                    {section.heading && <li class="bh-menu-heading">{section.heading}</li>}
+                    {section.links.map((child) => (
+                      <li>
+                        <a href={child.href} aria-current={ariaCurrent(child.href)}>
+                          {child.label}
+                        </a>
+                      </li>
+                    ))}
+                  </>
                 ))}
               </ul>
             </li>
