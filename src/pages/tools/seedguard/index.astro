@@ -2,29 +2,14 @@
 import { LINKS } from "../../../config";
 import DefaultLayout from "../../../layouts/DefaultLayout.astro";
 import "../../../styles/plugin.css";
+import SeedHashPipeline from "@components/seedguard/SeedHashPipeline";
+import StructureMaps from "@components/seedguard/StructureMaps";
+import EndPillars from "@components/seedguard/EndPillars";
 
 // @ts-ignore
 import icon from "@assets/images/seedguard.png?format=webp&w=256&h=256";
 
 const docs = "/de/seedguard";
-
-const clues = [
-  {
-    clue: "Seed-Hash",
-    vanilla: "Beim Joinen und Respawnen sendet der Server einen Hash deines Seeds.",
-    guarded: "Der Hash wird durch eine Zufallszahl ersetzt.",
-  },
-  {
-    clue: "Strukturen",
-    vanilla: "Die Struktur-Salts sind öffentlich bekannt, jeder Fund engt den Seed ein.",
-    guarded: "Standard-Salts in der spigot.yml werden durch zufällige ersetzt.",
-  },
-  {
-    clue: "End-Säulen",
-    vanilla: "Die Obsidiansäulen folgen einer festen Vanilla-Anordnung.",
-    guarded: "Die Säulen werden leicht umgeordnet.",
-  },
-];
 
 const questions = [
   [
@@ -71,23 +56,59 @@ const questions = [
 
     <section>
       <h2>Falsche Fährten statt Hinweise</h2>
-      <ul class="clues">
-        {
-          clues.map((c) => (
-            <li class="plugin-panel">
-              <h3>{c.clue}</h3>
-              <div>
-                <p class="label">Ohne SeedGuard</p>
-                <p>{c.vanilla}</p>
-              </div>
-              <div class="guarded">
-                <p class="label">Mit SeedGuard</p>
-                <p>{c.guarded}</p>
-              </div>
-            </li>
-          ))
-        }
-      </ul>
+      <p class="plugin-copy">
+        Seed-Cracker rechnen nicht wild drauflos. Sie sammeln Hinweise, die der Server jedem
+        Spieler ohnehin gibt, und grenzen den Seed damit Schritt für Schritt ein. SeedGuard
+        verfälscht drei dieser Hinweise.
+      </p>
+    </section>
+
+    <section class="clue">
+      <p class="plugin-eyebrow">Hinweis 1</p>
+      <h2>Der Seed-Hash</h2>
+      <p class="plugin-copy">
+        Beim Joinen und Respawnen schickt Minecraft die ersten 64 Bit eines SHA-256-Hashs deines
+        World-Seeds an den Client. Eigentlich dient das nur dazu, das Biom-Rauschen zu
+        verwürfeln. Für einen Seed-Cracker ist es ein Prüfstein: Er hasht jeden Kandidaten
+        selbst und sieht sofort, ob er den richtigen Seed erwischt hat.
+      </p>
+      <p class="plugin-copy">
+        SeedGuard schickt stattdessen eine Zufallszahl. Sie hat nichts mit deinem Seed zu tun,
+        also gibt es nichts, womit sich ein Tipp bestätigen ließe.
+      </p>
+      <div class="clue-viz"><SeedHashPipeline client:visible /></div>
+    </section>
+
+    <section class="clue">
+      <p class="plugin-eyebrow">Hinweis 2</p>
+      <h2>Struktur-Salts</h2>
+      <p class="plugin-copy">
+        Wo Dörfer, Tempel oder Außenposten entstehen, bestimmen der Seed und ein
+        <strong>Salt</strong> pro Strukturtyp. Fast alle Welten benutzen dieselben Salts. Genau
+        deshalb setzen Seed-Cracker sie voraus: Jede gefundene Struktur lässt sich damit auf eine
+        kleine Menge möglicher Seeds zurückrechnen.
+      </p>
+      <p class="plugin-copy">
+        SeedGuard würfelt diese Salts neu. Der Bezugspunkt des Crackers stimmt dann nicht mehr.
+        Biome und Terrain bleiben gleich, nur die Strukturen landen woanders.
+      </p>
+      <div class="clue-viz"><StructureMaps client:visible /></div>
+    </section>
+
+    <section class="clue">
+      <p class="plugin-eyebrow">Hinweis 3</p>
+      <h2>End-Säulen</h2>
+      <p class="plugin-copy">
+        Die Anordnung der Obsidiansäulen im End wird nur aus den unteren 16 Bit des Seeds
+        berechnet. Es gibt also bloß 65.536 mögliche Anordnungen. Wer die Säulen sieht, kennt
+        damit diese 16 Bit und muss nur noch einen Bruchteil der Seeds durchsuchen: Der
+        Suchraum schrumpft für Seed-Cracker um den Faktor 65.536.
+      </p>
+      <p class="plugin-copy">
+        SeedGuard vertauscht die Höhen zweier Säulen. Damit passt die Anordnung fast nie mehr zu
+        einem Vanilla-Seed, und der Cracker kann aus den Säulen nichts mehr ablesen.
+      </p>
+      <div class="clue-viz"><EndPillars client:visible /></div>
     </section>
 
     <section>
@@ -144,43 +165,8 @@ const questions = [
     justify-content: center;
   }
 
-  .clues {
-    display: grid;
-    gap: 1rem;
-    margin-top: 2rem;
-    list-style: none;
-  }
-
-  .clues li {
-    display: grid;
-    gap: 1rem;
-    padding: 1.25rem;
-  }
-
-  .clues h3 {
-    font-size: var(--text-lg);
-  }
-
-  .clues div {
-    color: var(--color-text-50);
-    font-size: var(--text-sm);
-  }
-
-  .clues .guarded {
-    padding-left: 1rem;
-    border-left: 3px solid var(--color-accent);
-    color: var(--color-text);
-  }
-
-  .label {
-    font-size: var(--text-xs);
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: var(--color-text-100);
-  }
-
-  .guarded .label {
-    color: var(--color-accent);
+  .clue-viz {
+    margin-top: 1.75rem;
   }
 
   .warning {
@@ -209,12 +195,5 @@ const questions = [
   details p {
     padding: 0 1.25rem 1.25rem;
     color: var(--color-text-50);
-  }
-
-  @media (min-width: 48rem) {
-    .clues li {
-      grid-template-columns: 12rem 1fr 1fr;
-      align-items: start;
-    }
   }
 </style>

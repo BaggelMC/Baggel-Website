@@ -1,0 +1,860 @@
+.viz {
+  --viz-good: var(--color-accent);
+  --viz-bad: var(--color-error);
+  padding: 1.25rem;
+  border: 1px solid var(--color-background-50);
+  border-radius: var(--radius-xl);
+  background: color-mix(in srgb, var(--color-background) 82%, transparent);
+  font-size: var(--text-sm);
+}
+
+.viz-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.75rem 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.viz-field {
+  display: grid;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.viz-field > span,
+.viz-label {
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--color-text-100);
+}
+
+.viz input[type="text"] {
+  width: 14rem;
+  max-width: 100%;
+  padding: 0.45rem 0.7rem;
+  border: 1px solid var(--color-background-50);
+  border-radius: var(--radius-md);
+  background: var(--color-background-10);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+}
+
+.viz input[type="text"]:focus-visible,
+.viz button:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.viz-btn {
+  padding: 0.45rem 0.9rem;
+  border: 1px solid var(--color-background-100);
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-text);
+  font-family: var(--font-minecraft);
+  font-size: var(--text-xs);
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.viz-btn:hover {
+  border-color: var(--color-accent);
+  background: color-mix(in srgb, var(--color-accent) 16%, transparent);
+}
+
+.viz-tabs {
+  display: inline-flex;
+  border: 1px solid var(--color-background-100);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.viz-tabs button {
+  padding: 0.45rem 0.9rem;
+  border: 0;
+  background: transparent;
+  color: var(--color-text-50);
+  font-family: var(--font-minecraft);
+  font-size: var(--text-xs);
+  cursor: pointer;
+}
+
+.viz-tabs button[aria-pressed="true"] {
+  background: var(--color-accent);
+  color: var(--color-background);
+}
+
+.viz code,
+.viz .mono {
+  font-family: var(--font-sans);
+  font-size: var(--text-xs);
+  word-break: break-all;
+  color: var(--color-primary);
+}
+
+.viz-note {
+  margin-top: 1rem;
+  color: var(--color-text-50);
+  font-size: var(--text-xs);
+}
+
+/* ---------- Seed hash animation ---------- */
+
+.lane-title {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 0.6rem;
+  font-family: var(--font-minecraft);
+}
+
+.lane-title::before {
+  content: "";
+  width: 0.7rem;
+  height: 0.7rem;
+  background: var(--color-text-100);
+}
+
+.lane--guard .lane-title {
+  color: var(--color-accent);
+}
+
+.lane--guard .lane-title::before {
+  background: var(--color-accent);
+}
+
+.viz-btn--solid {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-background);
+}
+
+.viz-btn--solid:hover {
+  background: var(--color-accent);
+  filter: brightness(1.12);
+}
+
+.viz-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.narration {
+  min-height: 4.4rem;
+  margin-bottom: 0.5rem;
+  font-family: var(--font-minecraft);
+  font-size: var(--text-base);
+  color: var(--color-primary);
+}
+
+.scene {
+  display: grid;
+  justify-items: center;
+}
+
+.node {
+  width: 100%;
+  max-width: 34rem;
+  border: 1px solid var(--color-background-50);
+  border-radius: var(--radius-lg);
+  background: var(--color-background-10);
+  overflow: hidden;
+}
+
+.node h4 {
+  padding: 0.4rem 0.9rem;
+  background: var(--color-background-50);
+  font-family: var(--font-minecraft);
+  font-size: var(--text-xs);
+  color: var(--color-text);
+}
+
+.node--guard,
+.node--guard h4 {
+  border-color: var(--color-accent);
+}
+
+.node-body {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 0.6rem;
+  min-height: 8.5rem;
+  padding: 1rem;
+  text-align: center;
+}
+
+.muted,
+.tiny {
+  font-size: var(--text-xs);
+  color: var(--color-text-100);
+}
+
+.tiny code {
+  color: var(--color-primary);
+}
+
+.tiny--struck {
+  text-decoration: line-through;
+}
+
+.bignum {
+  font-family: var(--font-minecraft);
+  font-size: var(--text-xl);
+  color: var(--color-primary);
+  word-break: break-all;
+  animation: pop 0.5s ease-out;
+}
+
+@keyframes pop {
+  from { transform: scale(0.85); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+.scramble {
+  display: block;
+  max-width: 100%;
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  letter-spacing: 0.04em;
+  word-break: break-all;
+  color: var(--color-text-100);
+}
+
+.scramble .flicker {
+  color: var(--color-accent);
+}
+
+.scramble .keep,
+.scramble--static {
+  color: var(--color-primary);
+}
+
+.cut {
+  display: grid;
+  justify-items: center;
+  gap: 0.6rem;
+}
+
+.cut .scramble {
+  max-width: 24rem;
+}
+
+.cut .keep {
+  background: color-mix(in srgb, var(--color-accent) 25%, transparent);
+}
+
+.bitcount {
+  font-family: var(--font-minecraft);
+  font-size: var(--text-lg);
+  color: var(--color-accent);
+}
+
+.slots {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 3px;
+}
+
+.reel {
+  display: inline-grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 2.1rem;
+  border: 1px solid var(--color-background-100);
+  border-radius: var(--radius-sm);
+  background: var(--color-background);
+  font-family: var(--font-minecraft);
+  color: var(--color-text-50);
+}
+
+.reel--spin {
+  animation: spin 0.18s linear infinite;
+}
+
+.reel--done {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+  animation: lock 0.3s ease-out;
+}
+
+@keyframes spin {
+  0% { transform: translateY(-2px); }
+  50% { transform: translateY(2px); }
+  100% { transform: translateY(-2px); }
+}
+
+@keyframes lock {
+  from { transform: scale(1.25); }
+  to { transform: scale(1); }
+}
+
+.wire {
+  position: relative;
+  width: 2px;
+  height: 5.5rem;
+  background: repeating-linear-gradient(to bottom, var(--color-background-100) 0 6px, transparent 6px 12px);
+}
+
+.wire::after {
+  content: "";
+  position: absolute;
+  bottom: -1px;
+  left: -4px;
+  border: 5px solid transparent;
+  border-top: 7px solid var(--color-background-100);
+  border-bottom: 0;
+}
+
+.packet-fly {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  padding: 0.2rem 0.5rem;
+  border-radius: var(--radius-sm);
+  background: var(--color-accent);
+  color: var(--color-background);
+  font-family: var(--font-sans);
+  font-size: var(--text-xs);
+  white-space: nowrap;
+  transform: translate(-50%, -50%);
+  animation: fly 1.6s ease-in forwards;
+}
+
+@keyframes fly {
+  from { top: 0; }
+  to { top: 100%; }
+}
+
+.attempts {
+  display: grid;
+  gap: 0.4rem;
+  width: 100%;
+  list-style: none;
+}
+
+.attempt {
+  display: grid;
+  gap: 0.15rem;
+  padding: 0.5rem 0.7rem;
+  border: 1px solid var(--color-background-50);
+  border-radius: var(--radius-md);
+  background: var(--color-background);
+  text-align: left;
+  font-size: var(--text-xs);
+  animation: pop 0.3s ease-out;
+}
+
+@media (min-width: 40rem) {
+  .attempt {
+    grid-template-columns: 9rem 1fr auto;
+    align-items: center;
+    gap: 0.75rem;
+  }
+}
+
+.attempt-guess {
+  color: var(--color-text-50);
+}
+
+.attempt-result {
+  font-family: var(--font-minecraft);
+  color: var(--color-text-100);
+}
+
+.attempt--hit {
+  border-color: var(--color-error);
+}
+
+.attempt--hit .attempt-result {
+  color: var(--color-error);
+}
+
+.attempt--miss .attempt-result {
+  color: var(--color-success);
+}
+
+/* ---------- Structure map ---------- */
+
+.maps {
+  display: grid;
+  gap: 1rem;
+}
+
+@media (min-width: 48rem) {
+  .maps {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.map figcaption {
+  margin-bottom: 0.4rem;
+  font-family: var(--font-minecraft);
+  font-size: var(--text-xs);
+}
+
+.map canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--color-background-50);
+  border-radius: var(--radius-md);
+  image-rendering: pixelated;
+}
+
+.salts {
+  display: grid;
+  gap: 0.15rem;
+  margin-top: 0.5rem;
+  font-size: var(--text-xs);
+  color: var(--color-text-50);
+}
+
+.salts > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.salts .mono {
+  color: var(--color-text);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.2rem;
+  margin-top: 1rem;
+  font-size: var(--text-xs);
+  color: var(--color-text-50);
+}
+
+.legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.score {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem 1rem;
+  margin-top: 1rem;
+  padding: 0.6rem 0.9rem;
+  border-left: 3px solid var(--color-accent);
+  background: color-mix(in srgb, var(--color-secondary) 25%, var(--color-background));
+}
+
+.score strong {
+  font-family: var(--font-minecraft);
+  font-size: var(--text-lg);
+  color: var(--color-primary);
+}
+
+/* ---------- End pillars ---------- */
+
+.pillarscene {
+  display: grid;
+  gap: 1rem;
+}
+
+@media (min-width: 52rem) {
+  .pillarscene {
+    grid-template-columns: 1fr 1.25fr;
+    align-items: stretch;
+  }
+}
+
+.pillarscene .node {
+  max-width: none;
+}
+
+.node-body--end {
+  min-height: 29rem;
+  align-content: center;
+}
+
+.node-body--mod {
+  min-height: 29rem;
+  align-content: start;
+  justify-items: stretch;
+}
+
+.endring {
+  width: 100%;
+  max-width: 20rem;
+  margin: 0 auto;
+}
+
+.pillar circle {
+  transition: stroke 0.3s;
+}
+
+.bitrow {
+  display: grid;
+  grid-template-columns: repeat(16, 1fr);
+  gap: 3px;
+}
+
+.bitrow i {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  min-width: 0;
+  border: 1px solid var(--color-background-100);
+  border-radius: 2px;
+  background: var(--color-background);
+  font-style: normal;
+  font-family: var(--font-sans);
+  font-size: var(--text-xs);
+  color: transparent;
+  transition: background 0.2s, border-color 0.2s, color 0.2s;
+}
+
+.bitrow i.on {
+  border-color: var(--color-accent);
+  background: color-mix(in srgb, var(--color-accent) 25%, var(--color-background));
+  color: var(--color-primary);
+}
+
+.bitrow i.fail {
+  border-color: var(--color-error);
+  background: color-mix(in srgb, var(--color-error) 18%, var(--color-background));
+  color: var(--color-error);
+}
+
+.bitcap {
+  margin-top: -0.2rem;
+  font-family: var(--font-minecraft);
+  font-size: var(--text-xs);
+  color: var(--color-accent);
+}
+
+.narrow {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+
+.fieldwrap {
+  position: relative;
+  width: 100%;
+  max-width: 17rem;
+  margin: 0 auto;
+}
+
+.seedfield {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  border: 1px solid var(--color-background-100);
+  image-rendering: pixelated;
+}
+
+.marker {
+  position: absolute;
+  width: 3rem;
+  height: 3rem;
+  border: 3px solid var(--color-primary);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  animation: ping 1.4s ease-out infinite;
+  pointer-events: none;
+}
+
+.marker--real {
+  border-color: var(--color-error);
+}
+
+@keyframes ping {
+  from { transform: translate(-50%, -50%) scale(0.6); opacity: 1; }
+  to { transform: translate(-50%, -50%) scale(1.25); opacity: 0.25; }
+}
+
+.counter {
+  display: grid;
+  justify-items: center;
+  gap: 0.1rem;
+  text-align: center;
+}
+
+.counter-num {
+  font-family: var(--font-minecraft);
+  font-size: var(--text-xl);
+  color: var(--color-primary);
+  font-variant-numeric: tabular-nums;
+  word-break: break-all;
+}
+
+.counter-unit {
+  font-size: var(--text-xs);
+  color: var(--color-text-100);
+}
+
+.counter-div {
+  min-height: 1.4rem;
+  font-family: var(--font-minecraft);
+  color: var(--color-accent);
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+
+.counter-div--on {
+  opacity: 1;
+}
+
+.fieldlegend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.5rem;
+  min-height: 2.8rem;
+  margin-top: 0.75rem;
+  font-size: var(--text-xs);
+  color: var(--color-text-50);
+}
+
+.fieldlegend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.dot {
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 50%;
+  border: 2px solid var(--color-primary);
+}
+
+.dot--real {
+  border-color: var(--color-error);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marker,
+  .packet-fly {
+    animation: none;
+  }
+}
+
+/* ---------- Hash animation: fixed layout, nothing moves between stages ---------- */
+
+.node-body--server {
+  align-content: start;
+  justify-items: stretch;
+  gap: 0;
+  min-height: 15.5rem;
+  text-align: left;
+}
+
+.node--client .node-body {
+  min-height: 9rem;
+  align-content: start;
+}
+
+.node--tall .node-body {
+  min-height: 17rem;
+}
+
+@media (max-width: 40rem) {
+  .node--tall .node-body {
+    min-height: 26rem;
+  }
+}
+
+.slot-label {
+  display: block;
+  margin-bottom: 0.25rem;
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--color-text-100);
+}
+
+.seedrow {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--color-background-100);
+  border-radius: var(--radius-md);
+  background: var(--color-background);
+  font-family: var(--font-minecraft);
+  font-size: var(--text-lg);
+  color: var(--color-primary);
+  word-break: break-all;
+  transition: border-color 0.4s, box-shadow 0.4s;
+}
+
+.seedrow--idle {
+  color: var(--color-text-100);
+}
+
+.seedrow--hot {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent) 30%, transparent);
+}
+
+.link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  height: 3.2rem;
+  padding-left: 1.2rem;
+}
+
+.link-line {
+  position: relative;
+  width: 2px;
+  height: 100%;
+  background: var(--color-accent);
+}
+
+.link-line::after {
+  content: "";
+  position: absolute;
+  bottom: -1px;
+  left: -4px;
+  border: 5px solid transparent;
+  border-top: 7px solid var(--color-accent);
+  border-bottom: 0;
+}
+
+.link-label {
+  font-family: var(--font-minecraft);
+  font-size: var(--text-xs);
+  color: var(--color-accent);
+}
+
+.link--wait {
+  opacity: 0.25;
+}
+
+.link--flow .link-line {
+  background: repeating-linear-gradient(to bottom, var(--color-primary) 0 5px, var(--color-accent) 5px 10px);
+  background-size: 100% 10px;
+  animation: flow 0.5s linear infinite;
+}
+
+@keyframes flow {
+  to { background-position: 0 10px; }
+}
+
+.link--cut .link-line {
+  background: repeating-linear-gradient(to bottom, var(--color-text-100) 0 4px, transparent 4px 9px);
+}
+
+.link--cut .link-label {
+  color: var(--color-text-100);
+}
+
+.link--cut .link-line::after {
+  display: none;
+}
+
+.link--cut .link-line::before {
+  content: "✕";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  padding: 0.1rem 0;
+  background: var(--color-background-10);
+  color: var(--color-error);
+  font-size: var(--text-sm);
+}
+
+.outrow {
+  display: flex;
+  align-items: center;
+  min-height: 3.4rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px dashed var(--color-background-100);
+  border-radius: var(--radius-md);
+}
+
+.outrow .scramble {
+  text-align: left;
+}
+
+.scramble .gone {
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.scramble .keep {
+  background: color-mix(in srgb, var(--color-accent) 22%, transparent);
+}
+
+.outrow .slots {
+  justify-content: flex-start;
+}
+
+.bitline {
+  min-height: 1.4rem;
+  margin-top: 0.25rem;
+  font-family: var(--font-minecraft);
+  font-size: var(--text-xs);
+  color: var(--color-accent);
+}
+
+/* ---------- Structure map: salt table ---------- */
+
+.pixel {
+  image-rendering: pixelated;
+}
+
+.salttable {
+  width: 100%;
+  margin-top: 1rem;
+  border-collapse: collapse;
+  font-size: var(--text-xs);
+}
+
+.salttable caption {
+  padding-bottom: 0.4rem;
+  text-align: left;
+  font-family: var(--font-minecraft);
+  color: var(--color-primary);
+}
+
+.salttable caption small {
+  display: block;
+  margin-top: 0.15rem;
+  font-family: var(--font-sans);
+  font-size: var(--text-xs);
+  color: var(--color-text-50);
+}
+
+.salttable th,
+.salttable td {
+  padding: 0.4rem 0.5rem;
+  border-top: 1px solid var(--color-background-50);
+  text-align: left;
+  font-weight: normal;
+}
+
+.salttable thead th {
+  border-top: 0;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--color-text-100);
+}
+
+.salttable tbody th {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--color-text);
+}
+
+.salttable td {
+  color: var(--color-text);
+}
+
+.score {
+  min-height: 3.6rem;
+}
