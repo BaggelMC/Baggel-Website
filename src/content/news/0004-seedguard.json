@@ -1,0 +1,16 @@
+{
+  "$schema": "../../../.astro/collections/news.schema.json",
+  "title": "SeedGuard",
+  "tag": "Plugin",
+  "date": "2026-12-18",
+  "image": "../../assets/images/news/0004-1.png",
+  "points": [
+    "Utility",
+    "Anti-Cheat",
+    "Server Admins"
+  ],
+  "link": {
+    "label": "Mehr erfahren",
+    "href": "/tools/seedguard/"
+  }
+}

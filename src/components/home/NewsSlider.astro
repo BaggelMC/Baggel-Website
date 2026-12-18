@@ -25,8 +25,9 @@ const pad = (n: number) => String(n).padStart(2, "0");
           <Image
             src={data.image}
             alt={data.imageAlt}
+            width={Math.min(1600, data.image.width)}
             widths={[640, 1024, 1600]}
-            sizes="(min-width: 64rem) 60vw, 100vw"
+            sizes="(min-width: 70rem) calc(90vw - 25rem), 100vw"
             class="news-image"
             draggable="false"
             loading={i === 0 ? "eager" : "lazy"}
