@@ -1910,64 +1910,29 @@ function Scene({ members, skins, selectedId, onSelect }: SceneProps) {
  * ──────────────────────────────────────────────────────────────────────── */
 
 /**
- * A YouTube video that loads only after the visitor confirms, so opening a
- * profile card sends nothing to YouTube. The placeholder deliberately gives no
- * title or thumbnail: which video it is stays a surprise.
+ * A link that opens the member's YouTube video in a new tab. Nothing is
+ * embedded, so the page itself never contacts YouTube. The link deliberately
+ * gives no title or thumbnail: which video it is stays a surprise.
  */
-function YouTubeGate({ video }: { video: NonNullable<Member["video"]> }) {
-  const [confirmed, setConfirmed] = useState(false);
-  const frame = { width: "100%", aspectRatio: "16 / 9", border: 0 } as const;
-
-  if (confirmed) {
-    const params = ["autoplay=1", video.params].filter(Boolean).join("&");
-    return (
-      <iframe
-        style={frame}
-        src={`https://www.youtube-nocookie.com/embed/${video.youtubeId}?${params}`}
-        title="YouTube-Video"
-        allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture"
-        referrerPolicy="strict-origin-when-cross-origin"
-        allowFullScreen
-      />
-    );
-  }
-
+function YouTubeLink({ video }: { video: NonNullable<Member["video"]> }) {
   return (
-    <div
+    <a
+      href={`https://www.youtube.com/watch?v=${encodeURIComponent(video.youtubeId)}`}
+      target="_blank"
+      rel="noopener noreferrer"
       style={{
+        display: "block",
         width: "100%",
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-        gap: "10px",
-        padding: "16px",
+        padding: "12px 16px",
         textAlign: "center",
         border: "1px solid rgba(255,255,255,0.15)",
         background: "rgba(0,0,0,0.3)",
+        color: "#fff",
+        textDecoration: "none",
       }}
     >
-      <strong style={{ color: "#fff" }}>YouTube-Video</strong>
-      <span style={{ fontSize: "12px" }}>
-        Erst beim Abspielen wird das Video von YouTube (Google) geladen. Dabei erhält YouTube
-        unter anderem deine IP-Adresse.{" "}
-        <a href="/privacy" style={{ textDecoration: "underline" }}>
-          Datenschutzerklärung
-        </a>
-      </span>
-      <button
-        type="button"
-        onClick={() => setConfirmed(true)}
-        style={{
-          padding: "8px 16px",
-          background: "rgba(255,255,255,0.12)",
-          border: "1px solid rgba(255,255,255,0.3)",
-          color: "#fff",
-          cursor: "pointer",
-        }}
-      >
-        ▶ Video abspielen
-      </button>
-    </div>
+      ▶ Video auf YouTube ansehen
+    </a>
   );
 }
 
@@ -2105,8 +2070,7 @@ function MemberPopup({ member, onClose }: { member: Member; onClose: () => void 
         />
       )}
 
-      {/* Keyed, so another member's video has to be confirmed again */}
-      {member.video && <YouTubeGate key={member.id} video={member.video} />}
+      {member.video && <YouTubeLink video={member.video} />}
     </div>
   );
 }

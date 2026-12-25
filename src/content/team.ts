@@ -16,14 +16,12 @@ export interface Member {
     skin: string;
     description: string;
     /**
-     * A YouTube video for the profile card. Nothing is loaded from YouTube
-     * until the visitor confirms, so put videos here, never as an iframe in
-     * the description.
+     * A YouTube video for the profile card, shown as a link that opens in a
+     * new tab. Put videos here, never as an iframe in the description: an
+     * embed would contact YouTube from our page.
      */
     video?: {
         youtubeId: string;
-        /** Extra player parameters, such as "controls=0" */
-        params?: string;
     };
 }
 
@@ -41,7 +39,7 @@ export const members: Member[] = [
         role: "Founder & Lead Developer",
         skin: Mathias2246Skin.src,
         description: "",
-        video: { youtubeId: "dQw4w9WgXcQ", params: "controls=0&disablekb=1" }
+        video: { youtubeId: "dQw4w9WgXcQ" }
     },
     {
         id: "pekantv",
