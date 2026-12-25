@@ -20,7 +20,11 @@ export const LINKS = {
 
     seedguard_forgejo: "https://git.mathias2246.net/BuildMC/SeedGuard",
     seedguard_download_modrinth: "https://modrinth.com/plugin/buildmc-seedguard/versions",
-    protocollib: "https://www.spigotmc.org/resources/protocollib.1997/"
+    protocollib: "https://www.spigotmc.org/resources/protocollib.1997/",
+
+    client_download: "https://github.com/Phantom8174/baggel-releases/releases/latest/download/Baggel-Launcher-Setup.exe",
+    client_releases: "https://github.com/Phantom8174/baggel-releases/releases",
+    client_changelog: "https://github.com/Phantom8174/baggel-releases/blob/main/CHANGELOG.md"
 }
 
 export const RESOURCES = {

@@ -1,0 +1,444 @@
+---
+import type { ImageMetadata } from "astro";
+import { Image } from "astro:assets";
+import { LINKS } from "../../config";
+import { clientModules } from "../../content/clientModules";
+import DefaultLayout from "../../layouts/DefaultLayout.astro";
+import "../../styles/plugin.css";
+
+import launcherStart from "../../assets/images/client/launcher-start.webp";
+import launcherProfile from "../../assets/images/client/launcher-profile.webp";
+import launcherImport from "../../assets/images/client/launcher-import.webp";
+import launcherCrash from "../../assets/images/client/launcher-absturz.webp";
+import launcherCapes from "../../assets/images/client/launcher-capes.webp";
+import launcherSkins from "../../assets/images/client/launcher-skins.webp";
+import launcherServer from "../../assets/images/client/launcher-server.webp";
+import launcherThemes from "../../assets/images/client/launcher-themen.webp";
+import hud from "../../assets/images/client/hud.webp";
+import menu from "../../assets/images/client/menu.webp";
+import hudEditor from "../../assets/images/client/hud-editor.webp";
+import waypoints from "../../assets/images/client/wegpunkte.webp";
+import keybinds from "../../assets/images/client/tasten.webp";
+import crosshair from "../../assets/images/client/fadenkreuz.webp";
+
+type Feature = { image: ImageMetadata; alt: string; title: string; text: string };
+
+const moduleCount = clientModules.reduce((sum, group) => sum + group.modules.length, 0);
+
+const ingame: Feature[] = [
+  {
+    image: hudEditor,
+    alt: "HUD-Editor mit verschiebbaren Elementen",
+    title: "HUD-Editor",
+    text: "Verschiebe alles und ändere die Größe, auch von Scoreboard, Bossbar und Tab-Liste. Elemente rasten ein, Schritte lassen sich rückgängig machen.",
+  },
+  {
+    image: waypoints,
+    alt: "Wegpunkte mit Lichtstrahl in der Welt",
+    title: "Wegpunkte",
+    text: "Mit Lichtstrahl, Entfernung und Todespunkt. Sie gleichen sich mit Xaero's Minimap und JourneyMap ab.",
+  },
+  {
+    image: keybinds,
+    alt: "Übersicht der Tastenbelegung",
+    title: "Tastenbelegung",
+    text: "Alle Tasten aller Mods an einem Ort. Doppelt belegte sind rot markiert, Tasten-Profile kannst du teilen.",
+  },
+  {
+    image: crosshair,
+    alt: "Fadenkreuz-Editor mit Pixelraster",
+    title: "Fadenkreuz-Editor",
+    text: "Zeichne dein Fadenkreuz Pixel für Pixel oder nimm eine Vorlage. Auf Wunsch passt sich die Farbe dem Hintergrund an.",
+  },
+];
+
+const launcher: Feature[] = [
+  {
+    image: launcherCrash,
+    alt: "Absturz-Hilfe mit Grund, Lösung und dem Knopf Automatisch beheben",
+    title: "Absturz-Hilfe",
+    text: "Stürzt Minecraft ab, siehst du Grund und Lösung. „Automatisch beheben“ schaltet zum Beispiel die schuldige Mod aus und startet neu.",
+  },
+  {
+    image: launcherServer,
+    alt: "Eigener Server mit Konsole im Launcher",
+    title: "Eigene Server",
+    text: "Erstelle Server mit Paper, Fabric, NeoForge oder Vanilla. Freunde treten über name.play.baggel.de bei, ohne Portfreigabe.",
+  },
+  {
+    image: launcherCapes,
+    alt: "Cape-Galerie mit Vorschau",
+    title: "Capes",
+    text: "Wähle eins aus der Galerie oder gestalte es selbst, auch animiert aus einem GIF. Alle Spieler mit Baggel sehen es.",
+  },
+  {
+    image: launcherSkins,
+    alt: "Skin-Editor mit Figur",
+    title: "Skins",
+    text: "Male direkt auf die Figur, lade ein Bild oder übertrage den Skin zu Mojang. Mit Offline-Account siehst nur du ihn.",
+  },
+];
+
+const questions = [
+  [
+    "Darf ich den Client auf Servern benutzen?",
+    "Baggel hat keine Kampf-Cheats wie Aimbot oder Autoklicker. Manche Server verbieten aber einzelne Funktionen, zum Beispiel Freelook. Das Modul „Fair-Play“ schaltet solche Funktionen auf einigen bekannten Servern wie Hypixel ab. Eine Garantie ist das nicht: Es gelten immer die Regeln des Servers.",
+  ],
+  [
+    "Wie bekomme ich Updates?",
+    "Der Launcher sucht beim Start nach einer neuen Version, ein Klick installiert sie. Profile, Welten und Einstellungen bleiben erhalten.",
+  ],
+  [
+    "Welche Mods sind schon dabei?",
+    "Das Profil „Standard“ enthält Sodium, EntityCulling und Mod Menu. Dazu kommen Entity Texture, Entity Model und Entity Sound Features, damit Ressourcenpakete mit OptiFine-Mobs funktionieren. Alles andere wählst du selbst.",
+  ],
+  [
+    "Wer sieht mein Cape?",
+    "Alle Spieler mit Baggel Client. Minecraft-Capes, die deinem Account gehören, sehen alle. Für Capes brauchst du einen Microsoft-Account. Selbst gestaltete Capes werden geprüft, bevor andere sie sehen.",
+  ],
+  [
+    "Gibt es den Client auf Englisch?",
+    "Ja. Im Launcher unter Einstellungen → Sprache, im Spiel über „EN“ oben im Baggel-Menü.",
+  ],
+  [
+    "Wo melde ich Ideen und Fehler?",
+    "Drücke im Launcher F1 und schicke uns eine Meldung. Im Spiel gibt es dafür im Hauptmenü den Knopf „Idee oder Fehler melden“.",
+  ],
+];
+---
+
+<DefaultLayout
+  title="Baggel Client"
+  meta_description={`Baggel Client: Minecraft-Client und Launcher mit ${moduleCount} Modulen, Mods von Modrinth, Capes und eigenen Servern. Für Windows 10 und 11.`}
+  keywords="Baggel Client, Minecraft Client, Minecraft Launcher, Fabric, Mods, PvP, HUD"
+>
+  <div class="plugin">
+    <section class="hero">
+      <h1>Baggel Client</h1>
+      <p class="plugin-lead">
+        Minecraft-Client und Launcher für PvP und Alltag. Anmelden, auf „Spielen“ klicken, fertig.
+      </p>
+      <div class="plugin-actions">
+        <a class="plugin-btn plugin-btn--solid" href={LINKS.client_download}>
+          Für Windows herunterladen
+        </a>
+        <a class="plugin-btn plugin-btn--line" href="#module">Alle {moduleCount} Module</a>
+      </div>
+      <p class="download-note">
+        Windows 10 oder 11, 64 Bit ·
+        <a class="plugin-text-link" href={LINKS.client_releases} target="_blank" rel="noopener noreferrer">Alle Versionen</a>
+      </p>
+
+      <div class="px-shadow hero-shot">
+        <Image
+          class="shot"
+          src={launcherStart}
+          alt="Startseite des Baggel Launchers mit Spielfigur, Spielen-Knopf und Neuigkeiten"
+          widths={[640, 1088, 1920]}
+          sizes="(min-width: 70rem) 66rem, 94vw"
+          loading="eager"
+          fetchpriority="high"
+        />
+      </div>
+
+      <dl class="plugin-facts plugin-panel">
+        <div><dt>Minecraft</dt><dd>26.2 und 26.3</dd></div>
+        <div><dt>Mod-Loader</dt><dd>Fabric</dd></div>
+        <div><dt>Module</dt><dd>{moduleCount}</dd></div>
+        <div><dt>Sprachen</dt><dd>Deutsch, Englisch</dd></div>
+      </dl>
+    </section>
+
+    <section>
+      <h2>Alles im Blick</h2>
+      <p class="plugin-copy">
+        FPS, CPS, Keystrokes, Koordinaten, Rüstung: Du bestimmst, was auf dem Bildschirm steht
+        und wo. Die rechte Umschalttaste öffnet das Baggel-Menü, dort schaltest du Module ein
+        und stellst sie ein.
+      </p>
+      <div class="pair">
+        <Image class="shot" src={hud} alt="Spielansicht mit FPS, CPS, Keystrokes, Koordinaten und Rüstung" widths={[540, 1088, 1600]} sizes="(min-width: 48rem) 32rem, 94vw" />
+        <Image class="shot" src={menu} alt="Baggel-Menü mit Modul-Karten" widths={[540, 1088, 1600]} sizes="(min-width: 48rem) 32rem, 94vw" />
+      </div>
+      <ul class="features">
+        {
+          ingame.map(({ image, alt, title, text }) => (
+            <li>
+              <Image class="shot" src={image} alt={alt} widths={[540, 1088]} sizes="(min-width: 48rem) 32rem, 94vw" />
+              <h3>{title}</h3>
+              <p>{text}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section class="split">
+      <div>
+        <h2>Profile und Mods</h2>
+        <p class="plugin-copy">
+          Jedes Profil hat eigene Mods, Einstellungen und Welten. Mods suchst du direkt auf
+          Modrinth: Der Launcher wählt passende Versionen und lädt benötigte Mods mit.
+        </p>
+        <p class="plugin-copy">
+          Modpacks, Ressourcenpakete und Shader installierst du genauso. Viele Mods schaltest du
+          sogar mitten in der Welt ein und aus, ohne das Spiel zu beenden.
+        </p>
+      </div>
+      <Image class="shot" src={launcherProfile} alt="Profile und Mods im Launcher" widths={[640, 1088, 1920]} sizes="(min-width: 48rem) 37rem, 94vw" />
+    </section>
+
+    <section class="split split--flip">
+      <div>
+        <h2>Umziehen aus anderen Clients</h2>
+        <p class="plugin-copy">
+          Baggel findet Lunar Client, NoRisk Client, Modrinth App und das normale Minecraft auf
+          deinem PC. Du wählst, was mitkommt: HUD, Tasten, Mods, Welten und mehr.
+        </p>
+        <p class="plugin-copy">Deine Anmeldedaten liest Baggel dabei nie.</p>
+      </div>
+      <Image class="shot" src={launcherImport} alt="Import aus anderen Clients" widths={[640, 1088, 1320]} sizes="(min-width: 48rem) 37rem, 94vw" />
+    </section>
+
+    <section>
+      <h2>Mehr als ein Startknopf</h2>
+      <ul class="features">
+        {
+          launcher.map(({ image, alt, title, text }) => (
+            <li>
+              <Image class="shot" src={image} alt={alt} widths={[540, 1088]} sizes="(min-width: 48rem) 32rem, 94vw" />
+              <h3>{title}</h3>
+              <p>{text}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section class="split">
+      <div>
+        <h2>Sieben Themes</h2>
+        <p class="plugin-copy">
+          Ein Theme gilt für Launcher und Spiel zugleich. Farben, Rahmen, Deckkraft und
+          Hintergrund-Effekte stellst du selbst ein.
+        </p>
+      </div>
+      <Image class="shot" src={launcherThemes} alt="Vier der Themes: Galaxy, Ozean, Wald und Abendrot" widths={[640, 1088, 1600]} sizes="(min-width: 48rem) 37rem, 94vw" />
+    </section>
+
+    <section id="module">
+      <h2>Alle {moduleCount} Module</h2>
+      <div class="stack">
+        {
+          clientModules.map(({ name, modules }, i) => (
+            <details class="plugin-panel" open={i === 0}>
+              <summary>
+                {name} <span class="count">{modules.length}</span>
+              </summary>
+              <dl class="modules">
+                {modules.map((module) => (
+                  <div>
+                    <dt>{module.name}</dt>
+                    <dd>{module.description}</dd>
+                  </div>
+                ))}
+              </dl>
+            </details>
+          ))
+        }
+      </div>
+    </section>
+
+    <section id="installieren">
+      <h2>Installieren</h2>
+      <ol class="plugin-steps">
+        <li class="plugin-panel">
+          <a class="plugin-text-link" href={LINKS.client_download}>Baggel-Launcher-Setup.exe</a> herunterladen und starten.
+        </li>
+        <li class="plugin-panel">Mit deinem Microsoft-Account anmelden oder einen Offline-Account anlegen.</li>
+        <li class="plugin-panel">„Spielen“ drücken. Minecraft, Java, Fabric und die Mods lädt der Launcher selbst.</li>
+      </ol>
+      <p class="notice">
+        Windows zeigt beim ersten Start eventuell „Der Computer wurde durch Windows geschützt“,
+        weil der Installer kein gekauftes Zertifikat hat. Klicke dann auf „Weitere
+        Informationen“ und „Trotzdem ausführen“.
+      </p>
+      <div class="plugin-actions">
+        <a class="plugin-btn plugin-btn--solid" href={LINKS.client_download}>Für Windows herunterladen</a>
+        <a class="plugin-btn plugin-btn--line" href={LINKS.client_changelog} target="_blank" rel="noopener noreferrer">Alle Änderungen</a>
+      </div>
+    </section>
+
+    <section>
+      <h2>Häufige Fragen</h2>
+      <div class="stack">
+        {
+          questions.map(([question, answer]) => (
+            <details class="plugin-panel">
+              <summary>{question}</summary>
+              <p>{answer}</p>
+            </details>
+          ))
+        }
+      </div>
+      <p class="disclaimer">
+        Baggel Client ist kein offizielles Minecraft-Produkt und steht in keiner Verbindung zu
+        Mojang oder Microsoft.
+      </p>
+    </section>
+  </div>
+</DefaultLayout>
+
+<style>
+  .hero {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .hero .plugin-actions {
+    justify-content: center;
+  }
+
+  .download-note {
+    margin-top: 1rem;
+    font-size: var(--text-sm);
+    color: var(--color-text-50);
+  }
+
+  .hero-shot {
+    --px-r: var(--radius-xl);
+    width: 100%;
+    margin-top: 3rem;
+  }
+
+  .hero .plugin-facts {
+    width: 100%;
+    text-align: left;
+  }
+
+  .shot {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 2px solid var(--color-background-50);
+    border-radius: var(--radius-xl);
+  }
+
+  .pair,
+  .features {
+    display: grid;
+    gap: 2.5rem 1.5rem;
+    margin-top: 2rem;
+  }
+
+  .pair {
+    gap: 1.5rem;
+  }
+
+  .features {
+    list-style: none;
+  }
+
+  .features h3 {
+    margin-top: 1rem;
+  }
+
+  .features p {
+    margin-top: 0.4rem;
+    color: var(--color-text-50);
+  }
+
+  .split {
+    display: grid;
+    gap: 2rem;
+    align-items: center;
+  }
+
+  .split > * {
+    min-width: 0;
+  }
+
+  @media (min-width: 48rem) {
+    .pair,
+    .features {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .split {
+      grid-template-columns: 4fr 5fr;
+    }
+
+    .split--flip {
+      grid-template-columns: 5fr 4fr;
+    }
+
+    .split--flip > :first-child {
+      order: 1;
+    }
+  }
+
+  #module,
+  #installieren {
+    scroll-margin-top: 2rem;
+  }
+
+  .stack {
+    display: grid;
+    gap: 0.75rem;
+    margin-top: 2rem;
+  }
+
+  summary {
+    padding: 1rem 1.25rem;
+    font-family: var(--font-minecraft);
+    cursor: pointer;
+  }
+
+  details[open] summary {
+    color: var(--color-accent);
+  }
+
+  details p {
+    max-width: 52rem;
+    padding: 0 1.25rem 1.25rem;
+    color: var(--color-text-50);
+  }
+
+  .count {
+    margin-left: 0.4rem;
+    color: var(--color-text-100);
+  }
+
+  .modules {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+    gap: 1.1rem 2rem;
+    padding: 0.25rem 1.25rem 1.5rem;
+  }
+
+  .modules dt {
+    font-family: var(--font-minecraft);
+    font-size: var(--text-sm);
+    color: var(--color-primary);
+  }
+
+  .modules dd {
+    font-size: var(--text-sm);
+    color: var(--color-text-50);
+  }
+
+  .notice {
+    margin-top: 1.25rem;
+    padding: 0.9rem 1.25rem;
+    border-left: 4px solid var(--color-accent);
+    background: color-mix(in srgb, var(--color-secondary) 30%, var(--color-background));
+  }
+
+  .disclaimer {
+    margin-top: 2.5rem;
+    font-size: var(--text-sm);
+    color: var(--color-text-100);
+  }
+</style>
